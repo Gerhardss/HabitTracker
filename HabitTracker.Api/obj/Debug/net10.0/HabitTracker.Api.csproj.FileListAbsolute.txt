@@ -171,3 +171,16 @@ C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\bin\Debug\net
 C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\bin\Debug\net10.0\HabitTracker.Infrastructure.dll
 C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\bin\Debug\net10.0\HabitTracker.Infrastructure.pdb
 C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
+C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\bin\Debug\net10.0\HabitTracker.Api.staticwebassets.runtime.json
+C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\bin\Debug\net10.0\HabitTracker.Api.runtimeconfig.dev.json
+C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js
+C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js
+C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js
+C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\obj\Debug\net10.0\HotReload\browser-tools-key.public.json
+C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\obj\Debug\net10.0\HotReload\browser-tools-key.private.json
+C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\obj\Debug\net10.0\jsmodules\jsmodules.build.manifest.json
+C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\obj\Debug\net10.0\scopedcss\scopedcss.cache
+C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\obj\Debug\net10.0\compressed\30xdu590y6-{0}-rjdcloqhyr-rjdcloqhyr.gz
+C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\obj\Debug\net10.0\compressed\ya39nypyb0-{0}-jmvry6juf6-jmvry6juf6.gz
+C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\obj\Debug\net10.0\compressed\u88rr8lcsz-{0}-j1ysqm8v3j-j1ysqm8v3j.gz
+C:\Users\gerha\Documents\csharp_proj\HabitTracker\HabitTracker.Api\obj\Debug\net10.0\compressed\vb816m4zjz-{0}-s4lgjzma9z-s4lgjzma9z.gz

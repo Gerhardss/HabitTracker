@@ -40,9 +40,46 @@ else if (_habit != null)
                     <option value="Katru dienu">Katru dienu</option>
                     <option value="3 reizes nedēļā">3 reizes nedēļā</option>
                     <option value="Reizi nedēļā">Reizi nedēļā</option>
-                    <option value="Darba dienās">Darba dienās</option>
+                    <option value="Manuāla izvēle">Manuāla izvēle</option>
                 </select>
             </div>
+
+            @if (_schedule == "Manuāla izvēle")
+            {
+                <div class="mb-3">
+                    <label class="form-label">Dienas</label>
+                    <div class="d-flex flex-wrap gap-3 border rounded p-2 bg-light">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editDayMon" @bind="_mon" />
+                            <label class="form-check-label" for="editDayMon">P</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editDayTue" @bind="_tue" />
+                            <label class="form-check-label" for="editDayTue">O</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editDayWed" @bind="_wed" />
+                            <label class="form-check-label" for="editDayWed">T</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editDayThu" @bind="_thu" />
+                            <label class="form-check-label" for="editDayThu">C</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editDayFri" @bind="_fri" />
+                            <label class="form-check-label" for="editDayFri">Pk</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editDaySat" @bind="_sat" />
+                            <label class="form-check-label" for="editDaySat">S</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editDaySun" @bind="_sun" />
+                            <label class="form-check-label" for="editDaySun">Sv</label>
+                        </div>
+                    </div>
+                </div>
+            }
 
             <div class="d-flex gap-2">
                 <button class="btn btn-primary" @onclick="UpdateHabitAsync" disabled="@_isSaving">
@@ -54,7 +91,8 @@ else if (_habit != null)
     </div>
 }
 
-@code { // ladesanas un pazinojumu logika
+@code {
+    // ladesanas un pazinojumu logika
     [Parameter]
     public Guid Id { get; set; }
 
@@ -62,6 +100,13 @@ else if (_habit != null)
     private string _name = string.Empty;
     private string _description = string.Empty;
     private string _schedule = "Katru dienu";
+    private bool _mon;
+    private bool _tue;
+    private bool _wed;
+    private bool _thu;
+    private bool _fri;
+    private bool _sat;
+    private bool _sun;
     private bool _isLoading = true;
     private bool _isSaving = false;
     private string? _errorMessage;
@@ -79,7 +124,28 @@ else if (_habit != null)
             {
                 _name = _habit.Name;
                 _description = _habit.Description ?? string.Empty;
-                _schedule = string.IsNullOrWhiteSpace(_habit.Schedule) ? "Katru dienu" : _habit.Schedule;
+
+                string rawSchedule = string.IsNullOrWhiteSpace(_habit.Schedule) ? "Katru dienu" : _habit.Schedule;
+                if (rawSchedule.StartsWith("Manuāla izvēle"))
+                {
+                    _schedule = "Manuāla izvēle";
+                    var parts = rawSchedule.Split(':');
+                    if (parts.Length > 1)
+                    {
+                        var selectedDays = parts[1].Split(',').Select(d => d.Trim()).ToHashSet();
+                        _mon = selectedDays.Contains("P");
+                        _tue = selectedDays.Contains("O");
+                        _wed = selectedDays.Contains("T");
+                        _thu = selectedDays.Contains("C");
+                        _fri = selectedDays.Contains("Pk");
+                        _sat = selectedDays.Contains("S");
+                        _sun = selectedDays.Contains("Sv");
+                    }
+                }
+                else
+                {
+                    _schedule = rawSchedule;
+                }
             }
         }
         catch (Exception)
@@ -90,6 +156,26 @@ else if (_habit != null)
         {
             _isLoading = false;
         }
+    }
+
+    private string BuildScheduleValue()
+    {
+        if (_schedule != "Manuāla izvēle")
+            return _schedule;
+
+        var days = new List<string>();
+        if (_mon) days.Add("P");
+        if (_tue) days.Add("O");
+        if (_wed) days.Add("T");
+        if (_thu) days.Add("C");
+        if (_fri) days.Add("Pk");
+        if (_sat) days.Add("S");
+        if (_sun) days.Add("Sv");
+
+        if (days.Count == 0)
+            throw new ArgumentException("Izvēlies vismaz vienu dienu!");
+
+        return $"Manuāla izvēle: {string.Join(", ", days)}";
     }
 
     private async Task UpdateHabitAsync()
@@ -109,7 +195,7 @@ else if (_habit != null)
         {
             _habit.Name = _name.Trim();
             _habit.Description = _description?.Trim() ?? string.Empty;
-            _habit.Schedule = _schedule;
+            _habit.Schedule = BuildScheduleValue();
             _habit.UpdatedAt = DateTime.Now;
 
             await HabitService.UpdateHabitAsync(_habit);

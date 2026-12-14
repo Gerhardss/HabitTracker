@@ -1,10 +1,10 @@
-<api type="debug" assembly-name="HabitTracker.Mobile" mvid="5a76230b20bc4044b8fc12416cf637a9">
+<api type="debug" assembly-name="HabitTracker.Mobile" mvid="4260f0a02e6448649e8b2fd5b2dbec86">
   <java-to-managed>
-    <entry java-name="crc647369b8ccb21cbefb/MainActivity" managed-name="HabitTracker.Mobile.MainActivity, HabitTracker.Mobile" managed-type-token-id="33554444" />
-    <entry java-name="crc647369b8ccb21cbefb/MainApplication" managed-name="HabitTracker.Mobile.MainApplication, HabitTracker.Mobile" managed-type-token-id="33554445" />
+    <entry java-name="crc647369b8ccb21cbefb/MainActivity" managed-name="HabitTracker.Mobile.MainActivity, HabitTracker.Mobile" managed-type-token-id="33554445" />
+    <entry java-name="crc647369b8ccb21cbefb/MainApplication" managed-name="HabitTracker.Mobile.MainApplication, HabitTracker.Mobile" managed-type-token-id="33554446" />
   </java-to-managed>
   <managed-to-java>
-    <entry java-name="crc647369b8ccb21cbefb/MainActivity" managed-name="HabitTracker.Mobile.MainActivity, HabitTracker.Mobile" managed-type-token-id="33554444" />
-    <entry java-name="crc647369b8ccb21cbefb/MainApplication" managed-name="HabitTracker.Mobile.MainApplication, HabitTracker.Mobile" managed-type-token-id="33554445" />
+    <entry java-name="crc647369b8ccb21cbefb/MainActivity" managed-name="HabitTracker.Mobile.MainActivity, HabitTracker.Mobile" managed-type-token-id="33554445" />
+    <entry java-name="crc647369b8ccb21cbefb/MainApplication" managed-name="HabitTracker.Mobile.MainApplication, HabitTracker.Mobile" managed-type-token-id="33554446" />
   </managed-to-java>
 </api>

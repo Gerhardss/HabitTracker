@@ -4,15 +4,15 @@
     "includedFrameworks": [
       {
         "name": "Microsoft.NETCore.App",
-        "version": "10.0.13"
+        "version": "10.0.16"
       },
       {
         "name": "Microsoft.iOS",
-        "version": "26.5.10315"
+        "version": "26.0.11017"
       },
       {
         "name": "Microsoft.iOS.Runtimes",
-        "version": "26.5.10315"
+        "version": "26.0.11017"
       }
     ],
     "configProperties": {
@@ -32,7 +32,7 @@
       "System.Runtime.InteropServices.EnableConsumingManagedCodeFromNativeHosting": false,
       "System.Runtime.InteropServices.EnableCppCLIHostActivation": false,
       "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false,
-      "System.StartupHookProvider.IsSupported": true,
+      "System.StartupHookProvider.IsSupported": false,
       "System.Text.Encoding.EnableUnsafeUTF7Encoding": false,
       "System.Text.Json.JsonSerializer.IsReflectionEnabledByDefault": true,
       "System.Threading.Thread.EnableAutoreleasePool": true,

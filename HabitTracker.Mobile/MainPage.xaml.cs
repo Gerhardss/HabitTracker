@@ -7,6 +7,7 @@ namespace HabitTracker.Mobile
     public partial class MainPage : ContentPage
     {
         private readonly ApiHabitService _habitService; // nomainits uz ApiHabitService
+        private bool _isNavigating;
 
         public MainPage()
         {
@@ -17,6 +18,7 @@ namespace HabitTracker.Mobile
         protected override async void OnAppearing()
         {
             base.OnAppearing();
+            _isNavigating = false;
             await LoadHabitsAsync();
         }
 
@@ -30,11 +32,26 @@ namespace HabitTracker.Mobile
             HabitsList.ItemsSource = habits;
 
             int completedToday = habits.Count(h => h.IsCompleted);
-            string modeText = _habitService.IsOffline
-                ? $" (Offline režīms  Izmaiņas offline režīmā: {_habitService.PendingActionsCount})"
-                : (pendingBefore > 0 ? $" (Sinhronizētas {pendingBefore} izmaiņas!)" : "");
+            TodayProgressLabel.Text = $"Izpildīts šodien: {completedToday} no {habits.Count}";
 
-            TodayProgressLabel.Text = $"Šodien izpildīti: {completedToday} no {habits.Count}{modeText}";
+            if (_habitService.IsOffline)
+            {
+                ConnectionStatusBorder.BackgroundColor = Color.FromArgb("#FEF3C7");
+                ConnectionStatusBorder.Stroke = Color.FromArgb("#F59E0B");
+                ConnectionStatusLabel.TextColor = Color.FromArgb("#B45309");
+                ConnectionStatusLabel.Text = _habitService.PendingActionsCount > 0
+                    ? $"Offline režīms (Gaida sinhronizāciju: {_habitService.PendingActionsCount})"
+                    : "Offline režīms";
+            }
+            else
+            {
+                ConnectionStatusBorder.BackgroundColor = Color.FromArgb("#DBEAFE");
+                ConnectionStatusBorder.Stroke = Color.FromArgb("#93C5FD");
+                ConnectionStatusLabel.TextColor = Color.FromArgb("#1D4ED8");
+                ConnectionStatusLabel.Text = pendingBefore > 0
+                    ? $"Online režīms (Sinhronizētas {pendingBefore} izmaiņas!)"
+                    : "Online režīms";
+            }
         }
 
         private async void OnRefreshClicked(object sender, EventArgs e)
@@ -48,8 +65,13 @@ namespace HabitTracker.Mobile
             }
             finally
             {
-                RefreshButton.Text = "Atjaunināt";
+                RefreshButton.Text = "↻ Atjaunot";
                 RefreshButton.IsEnabled = true;
+            }
+
+            if (_habitService.IsOffline)
+            {
+                await DisplayAlert("Nav savienojuma", "API serveris nav sasniedzams. Dati tiek rādīti no bezsaistes kešatmiņas.", "Labi");
             }
         }
 
@@ -63,47 +85,78 @@ namespace HabitTracker.Mobile
             {
                 HabitsRefreshView.IsRefreshing = false;
             }
+
+            if (_habitService.IsOffline)
+            {
+                await DisplayAlert("Nav savienojuma", "API serveris nav sasniedzams. Dati tiek rādīti no bezsaistes kešatmiņas.", "Labi");
+            }
         }
 
         private async void OnCompleteButtonClicked(object sender, EventArgs e)
         {
             var button = sender as Button;
+            if (button != null)
+            {
+                if (!button.IsEnabled) return;
+                button.IsEnabled = false;
+            }
+
             var habit = button?.CommandParameter as HabitTracker.Domain.Habit;
 
-            if (habit != null)
+            try
             {
-                // izveido sarakstu ja tukss
-                if (habit.Record == null)
+                if (habit != null)
                 {
-                    habit.Record = new List<HabitTracker.Domain.HabitRecord>();
-                }
-
-                if (!habit.IsCompletedToday()) //parbauda vai nav izpildits sodien
-                {
-                    // (Lokālā datuma pievienošana vairs nav jāraksta, jo API to izdara savā galā)
-                    bool success = await _habitService.CompleteHabitAsync(habit.ID);
-
-                    if (success)
+                    // izveido sarakstu ja tukss
+                    if (habit.Record == null)
                     {
-                        // saglaba (vairs nav jāsaglabā failā, tāpēc izsaucam tikai OnAppearing)
+                        habit.Record = new List<HabitTracker.Domain.HabitRecord>();
+                    }
 
-                        // no 48 lidz 60 rindinai ir gemini kods
-                        // man bija await DisplayAlert bet visu laiku meta error
-                        await LoadHabitsAsync();
+                    if (!habit.IsCompletedToday()) //parbauda vai nav izpildits sodien
+                    {
+                        // (Lokālā datuma pievienošana vairs nav jāraksta, jo API to izdara savā galā)
+                        bool success = await _habitService.CompleteHabitAsync(habit.ID);
 
-                        await Application.Current.MainPage.DisplayAlert("Gatavs!", "Ieradums veiksmIgi atzīmēts kā izpildīts.", "Labi");
+                        if (success)
+                        {
+                            // saglaba (vairs nav jāsaglabā failā, tāpēc izsaucam tikai OnAppearing)
+
+                            // no 48 lidz 60 rindinai ir gemini kods
+                            // man bija await DisplayAlert bet visu laiku meta error
+                            await LoadHabitsAsync();
+
+                            await Application.Current.MainPage.DisplayAlert("Gatavs!", "Ieradums veiksmIgi atzīmēts kā izpildīts.", "Labi");
+                        }
+                    }
+                    else
+                    {
+                        await Application.Current.MainPage.DisplayAlert("Pazinojums", "Ieradums sodien jau ir izpildits", "Labi");
                     }
                 }
-                else
+            }
+            finally
+            {
+                if (button != null && (habit == null || !habit.IsCompletedToday()))
                 {
-                    await Application.Current.MainPage.DisplayAlert("Pazinojums", "Ieradums sodien jau ir izpildits", "Labi");
+                    button.IsEnabled = true;
                 }
             }
         }
 
         private async void OnAddNewClicked(object sender, EventArgs e) //jauna ieraduma pievienosana
         {
-            await Navigation.PushModalAsync(new AddHabitPage());
+            if (_isNavigating) return;
+            _isNavigating = true;
+
+            try
+            {
+                await Navigation.PushModalAsync(new AddHabitPage());
+            }
+            finally
+            {
+                _isNavigating = false;
+            }
         }
 
         private async void OnHabitSelected(object sender, SelectionChangedEventArgs e) // ieraduma apskate un redigesana
@@ -112,18 +165,38 @@ namespace HabitTracker.Mobile
             {
                 HabitsList.SelectedItem = null;
 
-                await Navigation.PushModalAsync(new EditHabitPage(selectedHabit));
+                if (_isNavigating) return;
+                _isNavigating = true;
+
+                try
+                {
+                    await Navigation.PushModalAsync(new EditHabitPage(selectedHabit));
+                }
+                finally
+                {
+                    _isNavigating = false;
+                }
             }
         }
 
         private async void OnHabitTapped(object sender, TappedEventArgs e)
         { // gemini ieteica so izmantot, jo uz android nevareja atvert ieraduma apskati un redigesanas logu
+            if (_isNavigating) return;
 
             var element = sender as VisualElement;
 
             if (element?.BindingContext is HabitTracker.Domain.Habit selectedHabit)
             {
-                await Navigation.PushModalAsync(new EditHabitPage(selectedHabit));
+                _isNavigating = true;
+
+                try
+                {
+                    await Navigation.PushModalAsync(new EditHabitPage(selectedHabit));
+                }
+                finally
+                {
+                    _isNavigating = false;
+                }
             }
         }
     }

@@ -12,8 +12,41 @@ public partial class AddHabitPage : ContentPage
         _apiService = new ApiHabitService();
     }
 
+    private void OnScheduleChanged(object sender, EventArgs e)
+    {
+        DaysContainer.IsVisible = SchedulePicker.SelectedItem?.ToString() == "Manuāla izvēle";
+    }
+
+    private string BuildScheduleValue()
+    {
+        string selected = SchedulePicker.SelectedItem?.ToString() ?? "Katru dienu";
+        if (selected != "Manuāla izvēle")
+            return selected;
+
+        var days = new List<string>();
+        if (MonCheckBox.IsChecked) days.Add("P");
+        if (TueCheckBox.IsChecked) days.Add("O");
+        if (WedCheckBox.IsChecked) days.Add("T");
+        if (ThuCheckBox.IsChecked) days.Add("C");
+        if (FriCheckBox.IsChecked) days.Add("Pk");
+        if (SatCheckBox.IsChecked) days.Add("S");
+        if (SunCheckBox.IsChecked) days.Add("Sv");
+
+        if (days.Count == 0)
+            throw new ArgumentException("Izvēlies vismaz vienu dienu!");
+
+        return $"Manuāla izvēle: {string.Join(", ", days)}";
+    }
+
     private async void OnSaveClicked(object sender, EventArgs e)
     {
+        var button = sender as Button;
+        if (button != null)
+        {
+            if (!button.IsEnabled) return;
+            button.IsEnabled = false;
+        }
+
         ErrorLabel.IsVisible = false; //paslepj kludas pazinojumu pec katra meginajuma
 
         try
@@ -24,7 +57,7 @@ public partial class AddHabitPage : ContentPage
                 UserID = "user1",
                 Name = NameEntry.Text ?? "",
                 Description = DescriptionEntry.Text ?? "",
-                Schedule = SchedulePicker.SelectedItem?.ToString() ?? "Katru dienu",
+                Schedule = BuildScheduleValue(),
                 CreatedAt = DateTime.Now,
                 IsArchived = false
             };
@@ -47,10 +80,34 @@ public partial class AddHabitPage : ContentPage
             ErrorLabel.Text = ex.Message;
             ErrorLabel.IsVisible = true;
         }
+        finally
+        {
+            if (button != null)
+            {
+                button.IsEnabled = true;
+            }
+        }
     }
 
     private async void OnCancelClicked(object sender, EventArgs e)
     {
-        await Navigation.PopModalAsync();
+        var button = sender as Button;
+        if (button != null)
+        {
+            if (!button.IsEnabled) return;
+            button.IsEnabled = false;
+        }
+
+        try
+        {
+            await Navigation.PopModalAsync();
+        }
+        finally
+        {
+            if (button != null)
+            {
+                button.IsEnabled = true;
+            }
+        }
     }
 }

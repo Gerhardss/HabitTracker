@@ -31,9 +31,46 @@
                 <option value="Katru dienu">Katru dienu</option>
                 <option value="3 reizes nedēļā">3 reizes nedēļā</option>
                 <option value="Reizi nedēļā">Reizi nedēļā</option>
-                <option value="Darba dienās">Darba dienās</option>
+                <option value="Manuāla izvēle">Manuāla izvēle</option>
             </select>
         </div>
+
+        @if (_schedule == "Manuāla izvēle")
+        {
+            <div class="mb-3">
+                <label class="form-label">Dienas</label>
+                <div class="d-flex flex-wrap gap-3 border rounded p-2 bg-light">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="dayMon" @bind="_mon" />
+                        <label class="form-check-label" for="dayMon">P</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="dayTue" @bind="_tue" />
+                        <label class="form-check-label" for="dayTue">O</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="dayWed" @bind="_wed" />
+                        <label class="form-check-label" for="dayWed">T</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="dayThu" @bind="_thu" />
+                        <label class="form-check-label" for="dayThu">C</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="dayFri" @bind="_fri" />
+                        <label class="form-check-label" for="dayFri">Pk</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="daySat" @bind="_sat" />
+                        <label class="form-check-label" for="daySat">S</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="daySun" @bind="_sun" />
+                        <label class="form-check-label" for="daySun">Sv</label>
+                    </div>
+                </div>
+            </div>
+        }
 
         <div class="d-flex gap-2">
             <button class="btn btn-primary" @onclick="SaveHabitAsync" disabled="@_isSaving">
@@ -44,12 +81,40 @@
     </div>
 </div>
 
-@code { // pazinojumu logika
+@code {
+    // pazinojumu logika
     private string _name = string.Empty;
     private string _description = string.Empty;
     private string _schedule = "Katru dienu";
+    private bool _mon;
+    private bool _tue;
+    private bool _wed;
+    private bool _thu;
+    private bool _fri;
+    private bool _sat;
+    private bool _sun;
     private bool _isSaving = false;
     private string? _errorMessage;
+
+    private string BuildScheduleValue()
+    {
+        if (_schedule != "Manuāla izvēle")
+            return _schedule;
+
+        var days = new List<string>();
+        if (_mon) days.Add("P");
+        if (_tue) days.Add("O");
+        if (_wed) days.Add("T");
+        if (_thu) days.Add("C");
+        if (_fri) days.Add("Pk");
+        if (_sat) days.Add("S");
+        if (_sun) days.Add("Sv");
+
+        if (days.Count == 0)
+            throw new ArgumentException("Izvēlies vismaz vienu dienu!");
+
+        return $"Manuāla izvēle: {string.Join(", ", days)}";
+    }
 
     private async Task SaveHabitAsync()
     {
@@ -70,7 +135,7 @@
                 UserID = "default-user",
                 Name = _name.Trim(),
                 Description = _description?.Trim() ?? string.Empty,
-                Schedule = _schedule,
+                Schedule = BuildScheduleValue(),
                 CreatedAt = DateTime.Now,
                 UpdatedAt = DateTime.Now,
                 IsArchived = false

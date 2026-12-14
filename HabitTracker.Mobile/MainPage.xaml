@@ -3,17 +3,21 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="HabitTracker.Mobile.MainPage"
              Title="Mani ieradumi"
-             BackgroundColor="#F8FAFC">
+             BackgroundColor="#F1F5F9">
 
     <!-- Grid dabuju no gemini, man sakuma bija verticalstacklayout, bet nevareja paiet uz leju, mi ieteica izmantot grid -->
     <Grid Padding="16" RowDefinitions="Auto, Auto, *">
 
-        <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8" Margin="0,0,0,10">
-            <Label Text="Aktīvie ieradumi"
-                   FontSize="22"
-                   FontAttributes="Bold"
-                   TextColor="#0F172A"
-                   VerticalOptions="Center" />
+        <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8" Margin="0,0,0,12">
+            <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                <Label Text="Mani ieradumi"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       TextColor="#0F172A" />
+                <Label Text="Ikdienas progress un mērķi"
+                       FontSize="13"
+                       TextColor="#64748B" />
+            </VerticalStackLayout>
 
             <Button Grid.Column="1"
                     x:Name="RefreshButton"
@@ -28,6 +32,7 @@
                     VerticalOptions="Center" />
 
             <Button Grid.Column="2"
+                    x:Name="AddNewButton"
                     Text="+ Jauns"
                     Clicked="OnAddNewClicked"
                     BackgroundColor="#2563EB"
@@ -38,24 +43,40 @@
                     VerticalOptions="Center" />
         </Grid>
 
-        <Border Grid.Row="1"
-                BackgroundColor="#16A34A"
-                StrokeThickness="0"
-                StrokeShape="RoundRectangle 8"
-                Padding="12,8"
-                Margin="0,0,0,12"
-                HorizontalOptions="Start">
-            <Label x:Name="TodayProgressLabel"
-                   Text="Šodien izpildīti: 0 no 0"
-                   FontSize="14"
-                   FontAttributes="Bold"
-                   TextColor="White" />
-        </Border>
+        <FlexLayout Grid.Row="1"
+                    Wrap="Wrap"
+                    AlignItems="Center"
+                    Margin="0,0,0,10">
+            <Border BackgroundColor="#16A34A"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 8"
+                    Padding="12,8"
+                    Margin="0,0,8,4">
+                <Label x:Name="TodayProgressLabel"
+                       Text="Izpildīts šodien: 0 no 0"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="White" />
+            </Border>
+
+            <Border x:Name="ConnectionStatusBorder"
+                    BackgroundColor="#DBEAFE"
+                    Stroke="#93C5FD"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 8"
+                    Padding="12,8"
+                    Margin="0,0,0,4">
+                <Label x:Name="ConnectionStatusLabel"
+                       Text="● Online režīms"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="#1D4ED8" />
+            </Border>
+        </FlexLayout>
 
         <RefreshView Grid.Row="2" x:Name="HabitsRefreshView" Refreshing="OnRefreshing">
             <CollectionView x:Name="HabitsList"
-                            SelectionMode="Single"
-                            SelectionChanged="OnHabitSelected">
+                            SelectionMode="None">
 
                 <CollectionView.EmptyView>
                     <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Padding="30" Spacing="8">
@@ -76,8 +97,12 @@
                         <!-- pievieno datus -->
                         <Border Margin="0,0,0,12"
                                 Padding="16"
-                                StrokeShape="RoundRectangle 12"
+                                StrokeShape="RoundRectangle 14"
                                 StrokeThickness="1.5">
+                            <Border.Shadow>
+                                <Shadow Brush="#0F172A" Offset="0,2" Radius="6" Opacity="0.06" />
+                            </Border.Shadow>
+
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnHabitTapped" />
                             </Border.GestureRecognizers>
@@ -101,7 +126,8 @@
                                            FontSize="18"
                                            FontAttributes="Bold"
                                            TextColor="#0F172A"
-                                           LineBreakMode="TailTruncation" />
+                                           LineBreakMode="TailTruncation"
+                                           VerticalOptions="Center" />
 
                                     <Border Grid.Column="1"
                                             Padding="10,4"
@@ -150,7 +176,7 @@
                                 <Button CommandParameter="{Binding .}"
                                         Clicked="OnCompleteButtonClicked"
                                         Margin="0,8,0,0"
-                                        CornerRadius="8"
+                                        CornerRadius="10"
                                         FontAttributes="Bold"
                                         HeightRequest="42">
                                     <Button.Style>

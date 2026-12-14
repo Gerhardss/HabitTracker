@@ -1,5 +1,5 @@
 ﻿// izlaboju ieteikumus, tagad var pievienot ari biezumu ka dropdown
-// izmantoju gemini, lai sparastu uzdevumu logiku un ka to izdarit, nekad api nebiju taisijis
+// izmantoju gemini, lai sparastu uzdevumu logiku un ka to izdarit
 
 using Microsoft.AspNetCore.Mvc;
 using HabitTracker.Domain;
